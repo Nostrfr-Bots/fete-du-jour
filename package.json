@@ -1,0 +1,8 @@
+{
+  "name": "fete-du-jour-nostr",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "nostr-tools": "^2.10.0"
+  }
+}
