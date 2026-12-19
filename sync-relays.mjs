@@ -6,6 +6,14 @@ import { lireRelais, lireCle, publier, chercherDernier, normaliserRelais, INDEXE
 const DRY_RUN = process.env.DRY_RUN === 'true';
 
 const voulus = lireRelais();
+
+// En mode aperçu sans clé : on affiche seulement la liste du fichier
+if (DRY_RUN && !(process.env.NOSTR_PRIVATE_KEY || '').trim()) {
+  console.log(`Mode aperçu sans clé : liste prévue (${voulus.length} relais) : ${voulus.join(', ')}`);
+  console.log('Ajoute le secret NOSTR_PRIVATE_KEY pour comparer avec la liste actuelle du compte.');
+  process.exit(0);
+}
+
 const sk = await lireCle();
 const { finalizeEvent, getPublicKey } = await import('nostr-tools/pure');
 const pubkey = getPublicKey(sk);
