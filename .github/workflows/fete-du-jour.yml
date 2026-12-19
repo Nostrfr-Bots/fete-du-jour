@@ -1,0 +1,53 @@
+name: Fête du jour
+
+on:
+  schedule:
+    # GitHub planifie en UTC. Paris = UTC+1 l'hiver, UTC+2 l'été :
+    # on déclenche aux deux heures possibles, le script ne garde que la bonne.
+    - cron: '0 3 * * *'   # 05:00 Paris (été)
+    - cron: '0 4 * * *'   # 05:00 Paris (hiver)
+  push:
+    # Modification de relays.txt : mise à jour immédiate de la liste de relais du compte
+    paths:
+      - relays.txt
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Aperçu sans rien publier'
+        type: boolean
+        default: true
+
+concurrency:
+  group: fete-du-jour
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install --no-audit --no-fund
+
+      # Vérifie à chaque lancement que la liste de relais du compte
+      # correspond à relays.txt, et la republie sinon.
+      - name: Synchroniser la liste de relais du compte
+        run: node sync-relays.mjs
+        # Lors des lancements planifiés, un échec ici ne bloque pas la note du jour
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        env:
+          NOSTR_PRIVATE_KEY: ${{ secrets.NOSTR_PRIVATE_KEY }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+
+      - name: Publier la note du jour
+        if: github.event_name != 'push'
+        run: node publish.mjs
+        env:
+          NOSTR_PRIVATE_KEY: ${{ secrets.NOSTR_PRIVATE_KEY }}
+          SCHEDULE: ${{ github.event.schedule }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
