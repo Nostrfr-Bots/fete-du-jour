@@ -1,7 +1,7 @@
 # Relais Nostr du compte : un par ligne, en lecture + écriture.
 # Sert à publier la note du jour ET la liste de relais du compte (NIP-65).
 # Les lignes vides et celles qui commencent par # sont ignorées.
-wss://nos.lol
-wss://relay.damus.io
-wss://relay.primal.net
 wss://relay.nostrmap.net
+wss://relay.noeudlibre.fr
+wss://nos.lol
+wss://relay.primal.net
