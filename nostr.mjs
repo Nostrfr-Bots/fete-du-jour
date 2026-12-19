@@ -1,4 +1,5 @@
-// Fonctions communes : lecture de relays.txt, clé privée, publication.
+// Fonctions partagées par publish.mjs et sync-relays.mjs : lecture de relays.txt,
+// lecture de la clé privée, publication et recherche d’événements sur les relais.
 import { readFileSync } from 'node:fs';
 
 // Relais « annuaires » où les clients Nostr vont chercher les listes de relais.
