@@ -4,9 +4,7 @@ import { readFileSync } from 'node:fs';
 // Relais « annuaires » où les clients Nostr vont chercher les listes de relais.
 // La liste du compte y est aussi publiée pour être trouvée facilement.
 export const INDEXEURS = [
-  'wss://purplepag.es',
-  'wss://user.kindpag.es',
-  'wss://indexer.coracle.social'
+  'wss://purplepag.es'
 ];
 
 // Forme canonique d'une adresse de relais (minuscules, sans / final)
