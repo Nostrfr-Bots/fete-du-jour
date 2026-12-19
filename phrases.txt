@@ -1,0 +1,13 @@
+# Phrases de la note du jour : une par ligne, tirée au sort à chaque publication.
+# {prenoms} est remplacé par les prénoms du jour (ex. « Michel, Gabriel et Raphaël »).
+# Chaque phrase doit contenir {prenoms}. Les lignes vides et celles qui commencent par # sont ignorées.
+🎉 Aujourd'hui, nous souhaitons une bonne fête aux {prenoms} !
+🌸 Aujourd'hui, les {prenoms} sont à l'honneur. Excellente fête !
+🥳 Aujourd'hui, c'est la fête des {prenoms} ! Passez une merveilleuse journée.
+✨ Une belle pensée pour les {prenoms} aujourd'hui. Bonne fête !
+💐 Aujourd'hui, nous souhaitons une excellente fête aux {prenoms}.
+🌞 Aujourd'hui, nous célébrons les {prenoms}. Très belle fête !
+🎊 Toutes nos pensées aux {prenoms} en ce jour particulier !
+🕊️ Aujourd'hui, une pensée chaleureuse pour les {prenoms}. Bonne fête !
+🌟 Aujourd'hui est le jour des {prenoms}. Profitez pleinement de cette belle journée !
+🥂 Aujourd'hui est un jour spécial pour les {prenoms}. Excellente fête !

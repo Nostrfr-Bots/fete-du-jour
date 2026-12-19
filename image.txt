@@ -1,0 +1,3 @@
+# Image ajoutée à la fin de chaque note (adresse https d'une image).
+# Laisse ce fichier sans adresse pour publier les notes sans image.
+https://blossom.primal.net/73dea30e0642a5b99eb33a390102633d5139a8ffe69504b27deef2bc4a4e8f92.png

@@ -4,8 +4,27 @@ import { readFileSync } from 'node:fs';
 import { lireRelais, lireCle, publier } from './nostr.mjs';
 
 const RELAYS = lireRelais();
-const IMAGE_URL =
-  'https://blossom.primal.net/73dea30e0642a5b99eb33a390102633d5139a8ffe69504b27deef2bc4a4e8f92.png';
+// Lit un fichier texte : lignes non vides, hors commentaires (#)
+const lireLignes = nom => readFileSync(new URL(`./${nom}`, import.meta.url), 'utf8')
+  .split(/\r?\n/)
+  .map(l => l.trim())
+  .filter(l => l && !l.startsWith('#'));
+
+// Image : fichier image.txt (une adresse, ou rien pour publier sans image)
+const images = lireLignes('image.txt');
+if (images.length > 1) throw new Error('image.txt doit contenir une seule adresse d’image.');
+if (images.length === 1 && !/^https?:\/\/\S+$/.test(images[0])) {
+  throw new Error(`Adresse d’image invalide dans image.txt : ${images[0]}`);
+}
+const IMAGE_URL = images[0] ?? null;
+
+// Phrases : fichier phrases.txt (une par ligne, avec {prenoms})
+const PHRASES = lireLignes('phrases.txt');
+if (PHRASES.length === 0) throw new Error('Aucune phrase dans phrases.txt.');
+const sansPrenoms = PHRASES.filter(p => !p.includes('{prenoms}'));
+if (sansPrenoms.length) {
+  throw new Error(`Phrases sans {prenoms} dans phrases.txt :\n${sansPrenoms.join('\n')}`);
+}
 const HASHTAGS = '#FeteDuJour #BonneFete #NostrFr';
 const TAGS = [['t', 'FeteDuJour'], ['t', 'BonneFete'], ['t', 'NostrFr']];
 const HEURES_PARIS = [5];
@@ -45,11 +64,17 @@ const parts = new Intl.DateTimeFormat('fr-FR', {
 }).formatToParts(new Date());
 const get = t => parts.find(p => p.type === t)?.value;
 const [jour, mois, annee] = [get('day'), get('month'), get('year')];
+if (!jour || !mois || !annee) throw new Error("Impossible de déterminer la date du jour en Europe/Paris.");
 const cleDate = `${mois}-${jour}`;
 const date = `${jour}/${mois}/${annee}`;
 
 const fete = base[cleDate];
-if (!fete) throw new Error(`Aucune entrée trouvée dans la base pour ${cleDate}.`);
+if (!base || typeof base !== 'object' || Array.isArray(base)) {
+  throw new Error('La base des fêtes (fetes.json) est absente ou mal formée.');
+}
+if (!fete || typeof fete !== 'object' || Array.isArray(fete)) {
+  throw new Error(`Aucune entrée trouvée dans la base pour ${cleDate}.`);
+}
 
 const nettoyer = v => Array.isArray(v) ? v.map(p => String(p).trim()).filter(Boolean) : [];
 const normaliser = p => p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -71,23 +96,12 @@ const liste = v => v.length === 1 ? v[0]
   : v.slice(0, -1).join(', ') + ' et ' + v[v.length - 1];
 const L = liste(prenoms);
 
-const messages = [
-  `🎉 Aujourd'hui, nous souhaitons une bonne fête aux ${L} !`,
-  `🌸 Aujourd'hui, les ${L} sont à l'honneur. Excellente fête !`,
-  `🥳 Aujourd'hui, c'est la fête des ${L} ! Passez une merveilleuse journée.`,
-  `✨ Une belle pensée pour les ${L} aujourd'hui. Bonne fête !`,
-  `💐 Aujourd'hui, nous souhaitons une excellente fête aux ${L}.`,
-  `🌞 Aujourd'hui, nous célébrons les ${L}. Très belle fête !`,
-  `🎊 Toutes nos pensées aux ${L} en ce jour particulier !`,
-  `🕊️ Aujourd'hui, une pensée chaleureuse pour les ${L}. Bonne fête !`,
-  `🌟 Aujourd'hui est le jour des ${L}. Profitez pleinement de cette belle journée !`,
-  `🥂 Aujourd'hui est un jour spécial pour les ${L}. Excellente fête !`
-];
+const messages = PHRASES.map(p => p.replaceAll('{prenoms}', L));
 
 const content = [
   `📆 ${date}`,
   '',
-  messages[Math.floor(Math.random() * messages.length)],
+  messages[Math.floor(Math.random() * messages.length)].trim(),
   autres.length ? `Nous fêtons également les ${liste(autres)}.` : null,
   IMAGE_URL,
   HASHTAGS
