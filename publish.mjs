@@ -115,6 +115,7 @@ const content = [
   `📆 ${date}`,
   '',
   phrase,
+  autres.length ? '' : null, // ligne vide entre la phrase et les autres saints
   autres.length ? `Nous fêtons également les ${liste(autres)}.` : null,
   IMAGE_URL,
   HASHTAGS
