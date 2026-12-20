@@ -1,6 +1,6 @@
 # Fête du jour
 
-Bot qui souhaite chaque matin, vers 5h (heure de Paris), une bonne fête aux prénoms du jour sur Nostr.
+Bot qui souhaite chaque matin à partir de 4h30 (heure de Paris), une bonne fête aux prénoms du jour sur Nostr.
 
 **Compte :** [npub1m8v2eethfrywetc7mcgeszrdj0wnz5ge0207atdghesrpr9k03ps8w0hv2](https://njump.me/npub1m8v2eethfrywetc7mcgeszrdj0wnz5ge0207atdghesrpr9k03ps8w0hv2)
 

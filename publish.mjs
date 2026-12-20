@@ -8,7 +8,7 @@ import { lireRelais, lireCle, publier } from './nostr.mjs';
 const RELAYS = lireRelais();
 const HASHTAGS = '#FeteDuJour #BonneFete #NostrFr';
 const TAGS = [['t', 'FeteDuJour'], ['t', 'BonneFete'], ['t', 'NostrFr']]; // mêmes hashtags, en tags Nostr
-const HEURES_PARIS = [5]; // heure(s) de publication, heure de Paris
+const HEURE_PARIS = '04:30'; // heure de publication prévue, heure de Paris (doit correspondre aux crons)
 const DRY_RUN = process.env.DRY_RUN === 'true'; // aperçu : affiche la note sans la publier
 
 // Lignes utiles d'un fichier texte du dépôt (hors lignes vides et commentaires #)
@@ -35,19 +35,21 @@ if (sansPrenoms.length) {
 
 // ---------- 1. Vérifier que c'est l'heure de publier ----------
 // Les tâches planifiées GitHub sont en UTC. Le workflow est déclenché aux deux heures UTC
-// qui peuvent correspondre à 5h à Paris (heure d'hiver et heure d'été) ; seul le
-// déclenchement qui tombe à 5h à Paris ce jour-là publie.
+// qui peuvent correspondre à HEURE_PARIS (heure d'hiver et heure d'été) ; seul le
+// déclenchement qui tombe à HEURE_PARIS ce jour-là publie.
 // Le calcul part de l'heure prévue par le cron et non de l'heure réelle de démarrage,
 // car GitHub lance souvent les tâches planifiées avec du retard.
 
+// Heure de Paris au format "HH:MM"
 function heureParis(dateUtc) {
   const p = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris'
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris'
   }).formatToParts(dateUtc);
-  return Number(p.find(x => x.type === 'hour').value);
+  const get = t => p.find(x => x.type === t).value;
+  return `${get('hour')}:${get('minute')}`;
 }
 
-const schedule = process.env.SCHEDULE; // ex. "0 4 * * *" ; vide pour un lancement manuel
+const schedule = process.env.SCHEDULE; // ex. "30 3 * * *" ; vide pour un lancement manuel
 if (schedule) {
   const [minute, heureUtc] = schedule.trim().split(/\s+/).map(Number);
   const prevu = new Date();
@@ -55,8 +57,8 @@ if (schedule) {
   // Démarrage retardé au-delà de minuit UTC : l'heure prévue était la veille
   if (prevu > new Date()) prevu.setUTCDate(prevu.getUTCDate() - 1);
   const h = heureParis(prevu);
-  if (!HEURES_PARIS.includes(h)) {
-    console.log(`Cron "${schedule}" = ${h}h à Paris aujourd'hui : rien à publier.`);
+  if (h !== HEURE_PARIS) {
+    console.log(`Cron "${schedule}" = ${h} à Paris aujourd'hui : rien à publier.`);
     process.exit(0);
   }
 }
