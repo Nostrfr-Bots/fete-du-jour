@@ -4,8 +4,9 @@ on:
   schedule:
     # GitHub planifie en UTC. Paris = UTC+1 l'hiver, UTC+2 l'été :
     # on déclenche aux deux heures possibles, le script ne garde que la bonne.
-    - cron: '0 3 * * *'   # 05:00 Paris (été)
-    - cron: '0 4 * * *'   # 05:00 Paris (hiver)
+    # Minute :30 plutôt que :00, moins chargée chez GitHub (démarrages moins retardés).
+    - cron: '30 2 * * *'  # 04:30 Paris (été)
+    - cron: '30 3 * * *'  # 04:30 Paris (hiver)
   push:
     # Modification de relays.txt : mise à jour immédiate de la liste de relais du compte
     paths:
